@@ -228,6 +228,39 @@
     .feature h3 { font-size: 17px; font-weight: 600; margin-bottom: 7px; letter-spacing: -0.01em; }
     .feature p { color: var(--ink-2); font-size: 14.5px; line-height: 1.65; }
 
+    /* ---- watch companion card: a wide feature with a small tile sketch ---- */
+    .feature.watch {
+      grid-column: 1 / -1;
+      display: grid; grid-template-columns: minmax(0, 1fr) 250px;
+      gap: 28px; align-items: center;
+    }
+    .watch-copy p { max-width: 620px; }
+    .watch-mini {
+      border: 1px solid var(--line); border-radius: 22px;
+      padding: 12px; background: rgba(0,0,0,0.14);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.025);
+    }
+    @media (prefers-color-scheme: light) {
+      .watch-mini { background: rgba(42,37,32,0.035); }
+    }
+    .watch-tile {
+      min-height: 72px; border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: rgba(14,12,10,0.78); font-size: 11px; font-weight: 650;
+    }
+    .watch-tile small { font-size: 9.5px; line-height: 1.25; font-weight: 600; opacity: 0.72; }
+    .watch-tile.active { grid-column: 1 / -1; min-height: 86px; }
+    .watch-tile.active strong { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .watch-tile.active em {
+      align-self: flex-end; font-style: normal; font-size: 10px; font-weight: 750;
+      border-radius: 999px; padding: 5px 12px; color: #fff;
+      background: rgba(14,12,10,0.66);
+    }
+    .tile-work { background: #6b7f5e; }
+    .tile-gym { background: #7a6a8f; }
+    .tile-dinner { background: #8a6a5a; }
+
     .principle {
       font-size: clamp(17px, 2.4vw, 21px);
       font-family: var(--serif); line-height: 1.55;
@@ -256,6 +289,7 @@
 
     @media (max-width: 760px) {
       .features { grid-template-columns: 1fr; }
+      .feature.watch { grid-template-columns: 1fr; gap: 20px; }
       header { padding-top: 64px; }
       .daystrip { margin-top: 56px; padding-bottom: 56px; }
       section { padding: 64px 0; }
@@ -344,6 +378,22 @@
             editor. No account, no lock-in, no export step — it was never
             anywhere else.</p>
           </div>
+          <div class="feature watch rise d4">
+            <div class="watch-copy">
+              <svg viewBox="0 0 24 24"><rect x="7.2" y="5.5" width="9.6" height="13" rx="3.4"/><path d="M9.4 5.5 10 2h4l.6 3.5M9.4 18.5 10 22h4l.6-3.5M12 10.6v2.2l1.5 1"/></svg>
+              <h3>On your wrist, without the phone</h3>
+              <p>The Apple Watch companion installs with the iPhone app. Tap a category
+              tile to start timing; while it runs, a count-up clock and one large Stop
+              button are all that is there. Pinned tiles keep a hint of when you last
+              did this, a save is confirmed on the spot — and the phone can stay in
+              your pocket.</p>
+            </div>
+            <div class="watch-mini" aria-hidden="true">
+              <div class="watch-tile tile-work active"><strong>00:42</strong><em>STOP</em></div>
+              <div class="watch-tile tile-gym"><span>gym</span><small>last here · evening</small></div>
+              <div class="watch-tile tile-dinner"><span>dinner</span><small>last here · night</small></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -425,6 +475,20 @@
             <p>所有内容都以人类可读的 org 文件保存，任何编辑器都能打开。
             没有账号、没有锁定、也不需要导出这一步——
             它本来就没有去过别的地方。</p>
+          </div>
+          <div class="feature watch rise d4">
+            <div class="watch-copy">
+              <svg viewBox="0 0 24 24"><rect x="7.2" y="5.5" width="9.6" height="13" rx="3.4"/><path d="M9.4 5.5 10 2h4l.6 3.5M9.4 18.5 10 22h4l.6-3.5M12 10.6v2.2l1.5 1"/></svg>
+              <h3>抬手即记，不掏手机</h3>
+              <p>Apple Watch 伴随应用随 iPhone 端一起安装。点一下类别瓦片就开始计时；
+              计时中，表盘上只有正计时和一个大号停止按钮。置顶的瓦片会提醒你
+              上一次是什么时候；保存成功有确认提示——手机可以留在口袋里。</p>
+            </div>
+            <div class="watch-mini" aria-hidden="true">
+              <div class="watch-tile tile-work active"><strong>00:42</strong><em>停止</em></div>
+              <div class="watch-tile tile-gym"><span>健身</span><small>上次在这 · 傍晚</small></div>
+              <div class="watch-tile tile-dinner"><span>晚餐</span><small>上次在这 · 晚上</small></div>
+            </div>
           </div>
         </div>
       </section>
