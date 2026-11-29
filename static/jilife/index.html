@@ -6,6 +6,31 @@
   <title>JiLife — Your life, on your devices</title>
   <meta name="apple-itunes-app" content="app-id=6792427405">
   <meta name="description" content="JiLife is a local-first life tracker. It builds a timeline of where you went and what you did, automatically. Your data stays on your devices, in files you can read.">
+  <script>
+    // Language detection — runs before first paint so only one language block renders.
+    // Priority: explicit ?lang= link override > saved manual choice > browser language.
+    // Only the manual toggle persists; detection and link overrides never stick.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var fromLink = params.get('lang');
+      var lang = null;
+      if (fromLink === 'zh' || fromLink === 'en') {
+        lang = fromLink;
+      } else {
+        try { lang = localStorage.getItem('jilife-lang'); } catch (e) {}
+        if (lang !== 'zh' && lang !== 'en') {
+          lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+        }
+      }
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+      if (lang === 'zh') {
+        document.title = 'JiLife — 你的生活，在你的设备上';
+        var m = document.querySelector('meta[name="description"]');
+        if (m) m.setAttribute('content', 'JiLife 是一个本地优先的生活记录应用。它自动构建你去过哪里、做了什么的时间线。数据留在你自己的设备上，是你能直接打开阅读的文件。');
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #14110d;
@@ -45,6 +70,11 @@
     ::selection { background: var(--accent); color: var(--bg); }
     a { color: inherit; }
 
+    /* ---- language blocks: exactly one visible, picked before first paint ---- */
+    .lang { display: none; }
+    html[data-lang="en"] .lang-en,
+    html[data-lang="zh"] .lang-zh { display: block; }
+
     /* ---- ambient background: two warm orbs drifting, always behind ---- */
     .orbs { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
     .orb { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
@@ -67,7 +97,7 @@
     /* fine grain so large flat areas don't band */
     .grain {
       position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
@@ -90,9 +120,24 @@
       color: var(--ink); text-decoration: none;
     }
     .wordmark em { font-style: normal; color: var(--accent); }
-    .nav-links { display: flex; gap: 26px; font-size: 13.5px; }
+    .nav-links { display: flex; gap: 26px; font-size: 13.5px; align-items: center; }
     .nav-links a { color: var(--ink-2); text-decoration: none; transition: color 0.25s; }
     .nav-links a:hover { color: var(--ink); }
+
+    /* ---- language toggle: segmented control, always visible in both languages ---- */
+    .lang-toggle {
+      display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+      padding: 2px; background: var(--bg-2); font-size: 12.5px; line-height: 1;
+    }
+    .lang-toggle button {
+      appearance: none; border: 0; background: transparent; color: var(--ink-3);
+      font: inherit; font-family: inherit; padding: 6px 11px; border-radius: 999px;
+      cursor: pointer; transition: color 0.2s, background 0.2s;
+    }
+    .lang-toggle button:hover { color: var(--ink-2); }
+    .lang-toggle button.on {
+      background: var(--accent-dim); color: var(--ink); font-weight: 600;
+    }
 
     /* ---- hero ---- */
     header { padding: 92px 0 0; position: relative; }
@@ -152,7 +197,7 @@
       overflow: hidden;
       box-shadow: 0 30px 80px -30px rgba(0,0,0,0.55);
     }
-    #daycanvas { display: block; width: 100%; height: 190px; }
+    .daycanvas { display: block; width: 100%; height: 190px; }
 
     /* ---- sections ---- */
     section { padding: 88px 0; border-top: 1px solid var(--line); }
@@ -214,7 +259,7 @@
       header { padding-top: 64px; }
       .daystrip { margin-top: 56px; padding-bottom: 56px; }
       section { padding: 64px 0; }
-      .nav-links { gap: 18px; }
+      .nav-links { gap: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -232,98 +277,226 @@
     <div class="wrap bar">
       <a class="wordmark" href="./">Ji<em>Life</em></a>
       <div class="nav-links">
-        <a href="#how">How it works</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="zh.html" lang="zh-Hans">中文</a>
+        <span class="lang lang-en"><a href="#how">How it works</a>&ensp;·&ensp;<a href="privacy.html">Privacy</a></span>
+        <span class="lang lang-zh"><a href="#how">工作原理</a>&ensp;·&ensp;<a href="privacy-zh.html">隐私</a></span>
+        <div class="lang-toggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-setlang="en" lang="en">EN</button><button type="button" data-setlang="zh" lang="zh-Hans">中文</button>
+        </div>
       </div>
     </div>
   </nav>
 
   <div class="wrap">
 
-    <header>
-      <div class="kicker rise">Local-first life tracking</div>
-      <h1 class="rise d1">Your life, <em>on your devices.</em></h1>
-      <p class="tagline rise d2">
-        JiLife is a local-first life tracker. It builds a timeline of where you went
-        and what you did — automatically — and keeps it in plain-text files that
-        never leave your own devices.
-      </p>
-      <div class="cta rise d3">
-        <a class="badge" href="https://apps.apple.com/app/jilife/id6792427405"><span class="dot"></span><span><strong>Download</strong> on the App Store</span></a>
-        <span class="cta-note">iOS · no account needed</span>
-      </div>
+    <!-- ================= English ================= -->
+    <div class="lang lang-en">
+      <header>
+        <div class="kicker rise">Local-first life tracking</div>
+        <h1 class="rise d1">Your life, <em>on your devices.</em></h1>
+        <p class="tagline rise d2">
+          JiLife is a local-first life tracker. It builds a timeline of where you went
+          and what you did — automatically — and keeps it in plain-text files that
+          never leave your own devices.
+        </p>
+        <div class="cta rise d3">
+          <a class="badge" href="https://apps.apple.com/app/jilife/id6792427405"><span class="dot"></span><span><strong>Download</strong> on the App Store</span></a>
+          <span class="cta-note">iOS · no account needed</span>
+        </div>
 
-      <div class="daystrip rise d4">
-        <div class="daystrip-head">
-          <span class="cap">One day, recorded by itself</span>
-          <span class="cap"><span class="live">●</span> building</span>
+        <div class="daystrip rise d4">
+          <div class="daystrip-head">
+            <span class="cap">One day, recorded by itself</span>
+            <span class="cap"><span class="live">●</span> building</span>
+          </div>
+          <div class="daywrap">
+            <canvas class="daycanvas" data-daycanvas="en" aria-label="An animated example of a day JiLife records: sleep, commute, work, gym, dinner, sleep again."></canvas>
+          </div>
         </div>
-        <div class="daywrap">
-          <canvas id="daycanvas" aria-label="An animated example of a day JiLife records: sleep, commute, work, gym, dinner, sleep again."></canvas>
-        </div>
-      </div>
-    </header>
+      </header>
 
-    <section id="how">
-      <h2 class="rise">How it works</h2>
-      <div class="features">
-        <div class="feature rise">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-          <h3>Automatic timeline</h3>
-          <p>JiLife watches motion and location to build your day as it happens —
-          where you stopped, how you got there, how long you stayed. No check-ins,
-          no manual logging unless you want to.</p>
+      <section id="how-en">
+        <h2 class="rise">How it works</h2>
+        <div class="features">
+          <div class="feature rise">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <h3>Automatic timeline</h3>
+            <p>JiLife watches motion and location to build your day as it happens —
+            where you stopped, how you got there, how long you stayed. No check-ins,
+            no manual logging unless you want to.</p>
+          </div>
+          <div class="feature rise d1">
+            <svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <h3>Correct it like a journal</h3>
+            <p>The guess is always a question, never a silent write. Rename a place,
+            fix a time, add what it missed — the timeline stays yours to edit.</p>
+          </div>
+          <div class="feature rise d2">
+            <svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 3 12 2.5-8 1.5 4h5"/></svg>
+            <h3>Insights, on-device</h3>
+            <p>Patterns surface from your own history: recurring places, sleep,
+            how your weeks actually look. Analysis happens on your phone, not
+            our servers — we don't have any.</p>
+          </div>
+          <div class="feature rise d3">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+            <h3>Plain files, yours forever</h3>
+            <p>Everything lives as human-readable org files you can open in any
+            editor. No account, no lock-in, no export step — it was never
+            anywhere else.</p>
+          </div>
         </div>
-        <div class="feature rise d1">
-          <svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-          <h3>Correct it like a journal</h3>
-          <p>The guess is always a question, never a silent write. Rename a place,
-          fix a time, add what it missed — the timeline stays yours to edit.</p>
-        </div>
-        <div class="feature rise d2">
-          <svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 3 12 2.5-8 1.5 4h5"/></svg>
-          <h3>Insights, on-device</h3>
-          <p>Patterns surface from your own history: recurring places, sleep,
-          how your weeks actually look. Analysis happens on your phone, not
-          our servers — we don't have any.</p>
-        </div>
-        <div class="feature rise d3">
-          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
-          <h3>Plain files, yours forever</h3>
-          <p>Everything lives as human-readable org files you can open in any
-          editor. No account, no lock-in, no export step — it was never
-          anywhere else.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section>
-      <h2 class="rise">Local-first</h2>
-      <p class="principle rise">
-        <strong>We collect nothing.</strong> JiLife has no servers, no accounts,
-        no analytics, and no ads. The app works entirely on your device.
-      </p>
-      <p class="principle rise d1">
-        The only times data leaves your phone are ones you choose: your own
-        iCloud for sync between your devices, and Apple's own services naming
-        a new place or fetching weather — those requests go to Apple, never
-        to us.
-        Read the <a href="privacy.html">privacy policy</a>.
-      </p>
-    </section>
+      <section>
+        <h2 class="rise">Local-first</h2>
+        <p class="principle rise">
+          <strong>We collect nothing.</strong> JiLife has no servers, no accounts,
+          no analytics, and no ads. The app works entirely on your device.
+        </p>
+        <p class="principle rise d1">
+          The only times data leaves your phone are ones you choose: your own
+          iCloud for sync between your devices, and Apple's own services naming
+          a new place or fetching weather — those requests go to Apple, never
+          to us.
+          Read the <a href="privacy.html">privacy policy</a>.
+        </p>
+      </section>
 
-    <footer>
-      <nav>
-        <a href="privacy.html">Privacy</a>
-        <a href="support.html">Support</a>
-      </nav>
-      <p class="fine">JiLife · Local-first life tracking</p>
-    </footer>
+      <footer>
+        <nav>
+          <a href="privacy.html">Privacy</a>
+          <a href="support.html">Support</a>
+        </nav>
+        <p class="fine">JiLife · Local-first life tracking</p>
+      </footer>
+    </div>
+
+    <!-- ================= 中文 ================= -->
+    <div class="lang lang-zh">
+      <header>
+        <div class="kicker rise">本地优先的生活记录</div>
+        <h1 class="rise d1">你的生活，<br><em>在你的设备上。</em></h1>
+        <p class="tagline rise d2">
+          JiLife 是一个本地优先的生活记录应用。它自动构建你去过哪里、做了什么的时间线，
+          并把这一切保存在纯文本文件里——这些文件从不离开你自己的设备。
+        </p>
+        <div class="cta rise d3">
+          <a class="badge" href="https://apps.apple.com/app/jilife/id6792427405"><span class="dot"></span><span><strong>下载</strong> · App Store</span></a>
+          <span class="cta-note">iOS · 无需注册账号</span>
+        </div>
+
+        <div class="daystrip rise d4">
+          <div class="daystrip-head">
+            <span class="cap">一天，由它自己记下</span>
+            <span class="cap"><span class="live">●</span> 正在生成</span>
+          </div>
+          <div class="daywrap">
+            <canvas class="daycanvas" data-daycanvas="zh" aria-label="JiLife 记录的一天的动画示例：睡眠、通勤、工作、健身、晚餐、再次入睡。"></canvas>
+          </div>
+        </div>
+      </header>
+
+      <section id="how-zh">
+        <h2 class="rise">工作原理</h2>
+        <div class="features">
+          <div class="feature rise">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <h3>自动时间线</h3>
+            <p>JiLife 通过运动和位置感知，随你的一天实时构建记录——
+            你在哪里停留、怎么到达、停了多久。不需要打卡，
+            也不需要手动记录，除非你自己想补。</p>
+          </div>
+          <div class="feature rise d1">
+            <svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <h3>像改日记一样修正它</h3>
+            <p>它的猜测永远是一个问题，而不是悄悄地写死。给地点改名、
+            修正时间、补上它漏掉的——时间线始终由你来编辑。</p>
+          </div>
+          <div class="feature rise d2">
+            <svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 3 12 2.5-8 1.5 4h5"/></svg>
+            <h3>洞察，在设备上完成</h3>
+            <p>规律从你自己的历史里浮现：常去的地方、睡眠、
+            你的一周究竟是怎么过的。分析在你的手机上完成，
+            不经过我们的服务器——我们根本没有服务器。</p>
+          </div>
+          <div class="feature rise d3">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+            <h3>纯文本文件，永远属于你</h3>
+            <p>所有内容都以人类可读的 org 文件保存，任何编辑器都能打开。
+            没有账号、没有锁定、也不需要导出这一步——
+            它本来就没有去过别的地方。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="rise">本地优先</h2>
+        <p class="principle rise">
+          <strong>我们不收集任何数据。</strong> JiLife 没有服务器、没有账号、
+          没有统计、没有广告。这个应用完全在你的设备上运行。
+        </p>
+        <p class="principle rise d1">
+          数据离开手机的仅有几种情况都由你决定：用你自己的
+          iCloud 在你的设备之间同步；以及 Apple 自己的服务给新地点命名、
+          查询天气——这些请求直接发给 Apple，不经过我们。
+          阅读<a href="privacy-zh.html">隐私政策</a>。
+        </p>
+      </section>
+
+      <footer>
+        <nav>
+          <a href="privacy-zh.html">隐私</a>
+          <a href="support-zh.html">支持</a>
+        </nav>
+        <p class="fine">JiLife · 本地优先的生活记录</p>
+      </footer>
+    </div>
 
   </div>
 
   <script>
+    // ---- language toggle ----
+    // Instant switch, no reload. Manual choice persists in localStorage.
+    (function () {
+      var TITLES = {
+        en: 'JiLife — Your life, on your devices',
+        zh: 'JiLife — 你的生活，在你的设备上'
+      };
+      var DESCS = {
+        en: 'JiLife is a local-first life tracker. It builds a timeline of where you went and what you did, automatically. Your data stays on your devices, in files you can read.',
+        zh: 'JiLife 是一个本地优先的生活记录应用。它自动构建你去过哪里、做了什么的时间线。数据留在你自己的设备上，是你能直接打开阅读的文件。'
+      };
+      function paint() {
+        var lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
+        document.querySelectorAll('[data-setlang]').forEach(function (b) {
+          var on = b.dataset.setlang === lang;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+      window.__setLang = function (lang) {
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+        document.title = TITLES[lang];
+        var m = document.querySelector('meta[name="description"]');
+        if (m) m.setAttribute('content', DESCS[lang]);
+        // the how-it-works anchor differs per language block — retarget the nav links
+        document.querySelectorAll('.lang-en a[href^="#how"]').forEach(function (a) {
+          a.setAttribute('href', lang === 'en' ? '#how-en' : '#how-zh');
+        });
+        document.querySelectorAll('.lang-zh a[href^="#how"]').forEach(function (a) {
+          a.setAttribute('href', lang === 'zh' ? '#how-zh' : '#how-en');
+        });
+        try { localStorage.setItem('jilife-lang', lang); } catch (e) {}
+        paint();
+      };
+      document.querySelectorAll('[data-setlang]').forEach(function (b) {
+        b.addEventListener('click', function () { window.__setLang(b.dataset.setlang); });
+      });
+      // initial pass: no persistence needed — re-running writes the same value the head script read
+      window.__setLang(document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en');
+    })();
+
     // Scroll reveals — IntersectionObserver, no library.
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -335,43 +508,41 @@
     // The day strip — a canvas sketch of what JiLife draws all day:
     // category-colored segments painting left→right, a moving cursor that
     // "detects" each boundary and stamps its clock time, then loops.
+    // One animator drives both language variants; a hidden canvas has zero
+    // size and cost, and re-sizes itself when its language becomes visible.
     (function () {
-      const cv = document.getElementById('daycanvas');
-      if (!cv || !cv.getContext) return;
-      const ctx = cv.getContext('2d');
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // A plausible day, minutes from midnight. Colors ≈ the app's category tiles.
-      const DAY = [
-        { to: 6.75 * 60, c: '#6a7a8f', label: 'sleep' },
-        { to: 7.10 * 60, c: '#8a8278', label: 'commute' },
-        { to: 12.10 * 60, c: '#6b7f5e', label: 'work' },
-        { to: 12.55 * 60, c: '#8a6a5a', label: 'lunch' },
-        { to: 17.65 * 60, c: '#6b7f5e', label: 'work' },
-        { to: 18.10 * 60, c: '#8a8278', label: 'commute' },
-        { to: 18.80 * 60, c: '#7a6a8f', label: 'gym' },
-        { to: 19.65 * 60, c: '#8a6a5a', label: 'dinner' },
-        { to: 23.90 * 60, c: '#4a443c', label: 'evening' },
-        { to: 24.00 * 60, c: '#6a7a8f', label: 'sleep' },
-      ];
+      const DAYS = {
+        en: [
+          { to: 6.75 * 60, c: '#6a7a8f', label: 'sleep' },
+          { to: 7.10 * 60, c: '#8a8278', label: 'commute' },
+          { to: 12.10 * 60, c: '#6b7f5e', label: 'work' },
+          { to: 12.55 * 60, c: '#8a6a5a', label: 'lunch' },
+          { to: 17.65 * 60, c: '#6b7f5e', label: 'work' },
+          { to: 18.10 * 60, c: '#8a8278', label: 'commute' },
+          { to: 18.80 * 60, c: '#7a6a8f', label: 'gym' },
+          { to: 19.65 * 60, c: '#8a6a5a', label: 'dinner' },
+          { to: 23.90 * 60, c: '#4a443c', label: 'evening' },
+          { to: 24.00 * 60, c: '#6a7a8f', label: 'sleep' },
+        ],
+        zh: [
+          { to: 6.75 * 60, c: '#6a7a8f', label: '睡眠' },
+          { to: 7.10 * 60, c: '#8a8278', label: '通勤' },
+          { to: 12.10 * 60, c: '#6b7f5e', label: '工作' },
+          { to: 12.55 * 60, c: '#8a6a5a', label: '午餐' },
+          { to: 17.65 * 60, c: '#6b7f5e', label: '工作' },
+          { to: 18.10 * 60, c: '#8a8278', label: '通勤' },
+          { to: 18.80 * 60, c: '#7a6a8f', label: '健身' },
+          { to: 19.65 * 60, c: '#8a6a5a', label: '晚餐' },
+          { to: 23.90 * 60, c: '#4a443c', label: '晚间' },
+          { to: 24.00 * 60, c: '#6a7a8f', label: '睡眠' },
+        ],
+      };
       const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
       // show a stamp only at some boundaries — every marker would crowd the strip
       const STAMPS = new Set([0, 2, 5, 6, 7, 8]);
-
-      let W = 0, H = 0, dpr = 1;
-      function size() {
-        dpr = Math.min(2, window.devicePixelRatio || 1);
-        W = cv.clientWidth; H = cv.clientHeight;
-        cv.width = W * dpr; cv.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      size();
-      addEventListener('resize', size);
-
-      const START_MIN = 5.75 * 60;          // strip covers 05:45 → 24:00
-      const SPAN = 24 * 60 - START_MIN;
-      const PAINT_MS = 6400;                // time to paint the whole day
-      const HOLD_MS = 2600;                 // hold the finished day before looping
 
       const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
       let ink3, line;
@@ -379,97 +550,119 @@
       theme();
       matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', theme);
 
+      const START_MIN = 5.75 * 60;          // strip covers 05:45 → 24:00
+      const SPAN = 24 * 60 - START_MIN;
+      const PAINT_MS = 6400;                // time to paint the whole day
+      const HOLD_MS = 2600;                 // hold the finished day before looping
       const padL = 28, padR = 28, barY = 78, barH = 46, radius = 9;
-      const x = (m) => padL + ((m - START_MIN) / SPAN) * (W - padL - padR);
 
-      function draw(progress) {
-        ctx.clearRect(0, 0, W, H);
-
-        // hour ticks, faint
-        ctx.strokeStyle = line; ctx.fillStyle = ink3;
-        ctx.font = '10.5px -apple-system, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 1;
-        for (let h = 6; h <= 24; h += 3) {
-          const tx = x(h * 60);
-          if (tx < padL - 2 || tx > W - padR + 2) continue;
-          ctx.globalAlpha = 0.55;
-          ctx.beginPath(); ctx.moveTo(tx, barY - 16); ctx.lineTo(tx, barY - 8); ctx.stroke();
-          ctx.fillText(`${h % 24}:00`, tx, barY - 22);
-          ctx.globalAlpha = 1;
+      function makeStrip(cv) {
+        const DAY = DAYS[cv.dataset.daycanvas] || DAYS.en;
+        const ctx = cv.getContext('2d');
+        let W = 0, H = 0;
+        function size() {
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          const w = cv.clientWidth, h = cv.clientHeight;
+          if (!w || !h) return;
+          if (w === W && h === H && cv.width) return;  // setting width/height clears the canvas — only resize on real change
+          W = w; H = h;
+          cv.width = W * dpr; cv.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
+        size();
+        addEventListener('resize', size);
 
-        const nowMin = START_MIN + progress * SPAN;
-        let segStart = START_MIN;
-        const bounds = [];
-        DAY.forEach((seg, i) => {
-          const end = Math.min(seg.to, nowMin);
-          if (end <= segStart) return;
-          const x0 = x(segStart), x1 = x(end);
-          ctx.fillStyle = seg.c;
-          ctx.globalAlpha = 0.88;
-          ctx.beginPath();
-          // rounded only on the strip's outer ends; fall back to plain rect on old engines
-          const rL = i === 0 ? radius : 0;
-          const rR = i === DAY.length - 1 ? radius : 0;
-          if (ctx.roundRect) ctx.roundRect(x0, barY, x1 - x0, barH, [rL, rR, rR, rL]);
-          else ctx.rect(x0, barY, x1 - x0, barH);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          // label inside if wide enough
-          if (x1 - x0 > 52) {
-            ctx.fillStyle = 'rgba(14,12,10,0.72)';
-            ctx.font = '600 11px -apple-system, system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(seg.label, x0 + 10, barY + barH / 2 + 4);
+        const x = (m) => padL + ((m - START_MIN) / SPAN) * (W - padL - padR);
+
+        function draw(progress) {
+          if (!W || !H) size();
+          if (!W || !H) return;             // hidden language block — nothing to paint
+          ctx.clearRect(0, 0, W, H);
+
+          // hour ticks, faint
+          ctx.strokeStyle = line; ctx.fillStyle = ink3;
+          ctx.font = '10.5px -apple-system, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 1;
+          for (let h = 6; h <= 24; h += 3) {
+            const tx = x(h * 60);
+            if (tx < padL - 2 || tx > W - padR + 2) continue;
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath(); ctx.moveTo(tx, barY - 16); ctx.lineTo(tx, barY - 8); ctx.stroke();
+            ctx.fillText(`${h % 24}:00`, tx, barY - 22);
+            ctx.globalAlpha = 1;
           }
-          bounds.push(seg.to);
-          segStart = seg.to;
-        });
 
-        // clock stamps at chosen boundaries, once painted
-        ctx.textAlign = 'center';
-        bounds.forEach((b, i) => {
-          if (!STAMPS.has(i) || b > nowMin || b >= 24 * 60) return;
-          const bx = x(b);
-          ctx.strokeStyle = line;
-          ctx.beginPath(); ctx.moveTo(bx, barY + barH + 6); ctx.lineTo(bx, barY + barH + 14); ctx.stroke();
-          ctx.fillStyle = ink3;
-          ctx.font = '10.5px "SF Mono", ui-monospace, monospace';
-          ctx.fillText(hhmm(b), bx, barY + barH + 30);
-        });
+          const nowMin = START_MIN + progress * SPAN;
+          let segStart = START_MIN;
+          const bounds = [];
+          DAY.forEach((seg, i) => {
+            const end = Math.min(seg.to, nowMin);
+            if (end <= segStart) return;
+            const x0 = x(segStart), x1 = x(end);
+            ctx.fillStyle = seg.c;
+            ctx.globalAlpha = 0.88;
+            ctx.beginPath();
+            // rounded only on the strip's outer ends; fall back to plain rect on old engines
+            const rL = i === 0 ? radius : 0;
+            const rR = i === DAY.length - 1 ? radius : 0;
+            if (ctx.roundRect) ctx.roundRect(x0, barY, x1 - x0, barH, [rL, rR, rR, rL]);
+            else ctx.rect(x0, barY, x1 - x0, barH);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            // label inside if wide enough
+            if (x1 - x0 > 52) {
+              ctx.fillStyle = 'rgba(14,12,10,0.72)';
+              ctx.font = '600 11px -apple-system, system-ui, sans-serif';
+              ctx.textAlign = 'left';
+              ctx.fillText(seg.label, x0 + 10, barY + barH / 2 + 4);
+            }
+            bounds.push(seg.to);
+            segStart = seg.to;
+          });
 
-        // the writing cursor
-        if (progress < 1 && nowMin < 24 * 60) {
-          const cx = x(nowMin);
-          ctx.strokeStyle = css('--ink');
-          ctx.globalAlpha = 0.85;
-          ctx.beginPath(); ctx.moveTo(cx, barY - 6); ctx.lineTo(cx, barY + barH + 6); ctx.stroke();
-          ctx.fillStyle = css('--accent');
-          ctx.beginPath(); ctx.arc(cx, barY - 10, 3, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
+          // clock stamps at chosen boundaries, once painted
+          ctx.textAlign = 'center';
+          bounds.forEach((b, i) => {
+            if (!STAMPS.has(i) || b > nowMin || b >= 24 * 60) return;
+            const bx = x(b);
+            ctx.strokeStyle = line;
+            ctx.beginPath(); ctx.moveTo(bx, barY + barH + 6); ctx.lineTo(bx, barY + barH + 14); ctx.stroke();
+            ctx.fillStyle = ink3;
+            ctx.font = '10.5px "SF Mono", ui-monospace, monospace';
+            ctx.fillText(hhmm(b), bx, barY + barH + 30);
+          });
+
+          // the writing cursor
+          if (progress < 1 && nowMin < 24 * 60) {
+            const cx = x(nowMin);
+            ctx.strokeStyle = css('--ink');
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath(); ctx.moveTo(cx, barY - 6); ctx.lineTo(cx, barY + barH + 6); ctx.stroke();
+            ctx.fillStyle = css('--accent');
+            ctx.beginPath(); ctx.arc(cx, barY - 10, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
         }
+        return { cv, draw };
       }
 
-      if (reduceMotion) { draw(1); return; }
+      const strips = Array.from(document.querySelectorAll('.daycanvas'))
+        .filter((cv) => cv.getContext)
+        .map(makeStrip);
+      if (!strips.length) return;
 
-      let t0 = null, hold = 0;
-      let visible = true;
-      const vis = new IntersectionObserver((e) => { visible = e[0].isIntersecting; });
-      vis.observe(cv);
+      if (reduceMotion) { strips.forEach((s) => s.draw(1)); return; }
 
+      let t0 = null;
       function frame(t) {
-        if (visible) {
-          if (t0 === null) t0 = t;
-          const el = t - t0;
-          if (el < PAINT_MS) {
-            draw(el / PAINT_MS);
-          } else if (el < PAINT_MS + HOLD_MS) {
-            draw(1);
-          } else {
-            t0 = t; // loop
-          }
-        }
+        if (t0 === null) t0 = t;
+        const el = t - t0;
+        let progress;
+        if (el < PAINT_MS) progress = el / PAINT_MS;
+        else if (el < PAINT_MS + HOLD_MS) progress = 1;
+        else { t0 = t; progress = 0; }      // loop
+        strips.forEach((s) => s.draw(progress));
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
