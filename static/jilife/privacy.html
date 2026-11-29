@@ -78,10 +78,10 @@
 <body>
   <div class="wrap">
 
-    <nav class="top"><a href="index.html">← JiLife</a></nav>
+    <nav class="top"><a href="index.html">← JiLife</a> &nbsp;·&nbsp; <a href="privacy-zh.html" lang="zh-Hans">中文</a></nav>
 
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated · November 2025</p>
+    <p class="updated">Last updated · November 2026</p>
 
     <div class="lede">
       JiLife is a <strong>local-first</strong> app. We — the developer —
@@ -116,10 +116,12 @@
         with it off the app transmits nothing at all.
       </li>
       <li>
-        <strong>Place-name lookup.</strong> When you arrive somewhere new, the
-        app may make a one-time reverse-geocode request to name the place —
-        a coordinate goes out, a name comes back. Only that single coordinate
-        is sent, only at that moment, and you can disable it entirely; entries
+        <strong>Place naming and weather.</strong> When you arrive somewhere
+        new, the app may ask Apple's own services to name the place, and may
+        fetch weather for your entries. These requests — a coordinate out,
+        a name or forecast back — go directly to Apple (MKLocalSearch,
+        CLGeocoder, WeatherKit), once per new place, never to a server we
+        operate — we operate none. You can disable them entirely; entries
         simply show coordinates instead of a name.
       </li>
     </ul>

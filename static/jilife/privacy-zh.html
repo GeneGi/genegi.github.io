@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>隐私政策 — JiLife</title>
+  <meta name="description" content="JiLife 隐私政策。JiLife 是一个本地优先的应用，我们不收集任何数据。">
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --ink-2: #555;
+      --line: #e5e5e5;
+      --accent: #208AEF;
+      --bg: #fff;
+      --bg-2: #f7f9fb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #e8e8e8;
+        --ink-2: #a0a0a0;
+        --line: #2a2a2a;
+        --bg: #0f0f0f;
+        --bg-2: #161616;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 0 24px 80px; }
+
+    nav.top { padding: 28px 0; }
+    nav.top a { color: var(--ink-2); text-decoration: none; font-size: 14px; }
+    nav.top a:hover { color: var(--ink); }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 24px 0 8px;
+    }
+    .updated { color: var(--ink-2); font-size: 14px; margin-bottom: 48px; }
+
+    .lede {
+      font-size: 19px;
+      color: var(--ink);
+      padding: 20px 24px;
+      background: var(--bg-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 48px;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 40px 0 12px;
+    }
+    p { margin-bottom: 16px; color: var(--ink-2); }
+    p strong, li strong { color: var(--ink); font-weight: 600; }
+    ul { margin: 0 0 16px 22px; color: var(--ink-2); }
+    li { margin-bottom: 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .divider { border: none; border-top: 1px solid var(--line); margin: 48px 0; }
+    .contact {
+      background: var(--bg-2);
+      border-radius: 8px;
+      padding: 20px 24px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <nav class="top"><a href="zh.html">← JiLife</a> &nbsp;·&nbsp; <a href="privacy.html" lang="en">English</a></nav>
+
+    <h1>隐私政策</h1>
+    <p class="updated">最近更新 · 2026 年 11 月</p>
+
+    <div class="lede">
+      JiLife 是一个<strong>本地优先</strong>的应用。我们——开发者——
+      <strong>不收集任何数据</strong>。没有账号、没有统计、
+      没有追踪、没有广告。本页说明你的数据可能流向的少数几个地方，
+      它们全部由你控制。
+    </div>
+
+    <h2>简短版</h2>
+    <p>
+      JiLife 记录的所有内容都以纯文本文件保存在你自己的设备上。
+      我们没有服务器，也收不到任何东西。应用可以完全离线工作。
+    </p>
+
+    <h2>你的数据存在哪里</h2>
+    <p>
+      你的时间线、地点、人物和记录都以人类可读的
+      <strong>org 文件</strong>形式写在设备上的一个文件夹里——你的「仓库」。
+      你可以随时用任何文本编辑器打开、阅读和编辑它们。
+      它们从不上传给我们。
+    </p>
+
+    <h2>数据离开设备的仅有情况</h2>
+    <p>只有两件事可能传输数据，全部由你控制：</p>
+    <ul>
+      <li>
+        <strong>iCloud 同步。</strong>如果你开启它，你的仓库会通过
+        <em>你自己的</em> iCloud 账户同步到你的其他 Apple 设备。这是
+        Apple 的标准文稿同步——数据留在你的 iCloud 里，受
+        Apple 隐私政策约束，我们永远看不到。它默认关闭；
+        关闭时，应用什么都不传输。
+      </li>
+      <li>
+        <strong>地点命名和天气。</strong>当你到达一个新地方，应用可能会请求
+        Apple 自己的服务为这个地方命名，也可能为你的记录查询天气。
+        这些请求——发出一个坐标，返回一个地名或天气预报——直接发给
+        Apple（MKLocalSearch、CLGeocoder、WeatherKit），每个新地点一次，
+        从不发给我们运营的任何服务器——我们根本没有服务器。
+        你可以完全关闭它们；关闭后，记录只显示坐标而不显示地名。
+      </li>
+    </ul>
+
+    <h2>应用可以访问什么，为什么</h2>
+    <p>经你许可，JiLife 在你的设备上读取以下内容：</p>
+    <ul>
+      <li><strong>位置</strong>——用于构建你去过哪里的时间线；如果你允许，也包括在后台记录。</li>
+      <li><strong>运动与健身</strong>——用于区分步行、驾车和静止。</li>
+      <li><strong>健康数据</strong>——为当天的记录附上睡眠和锻炼快照。只读，从不回写。</li>
+      <li><strong>日历</strong>——用于推测一次到访可能是什么，供你确认。从不离开设备。</li>
+      <li><strong>麦克风与语音识别</strong>——仅在你口述记录时使用，转写在设备上完成。</li>
+      <li><strong>照片与相机</strong>——仅在你自己为记录附加照片时使用。</li>
+    </ul>
+    <p>
+      以上每一项都在你的设备上处理，并存入你本地的仓库。
+      其中任何内容都不会因任何其他目的发送给我们或第三方。
+    </p>
+
+    <h2>我们收集的数据</h2>
+    <p><strong>没有。</strong>JiLife 没有：</p>
+    <ul>
+      <li>没有账号和登录</li>
+      <li>没有统计和使用追踪</li>
+      <li>没有会回传数据的崩溃上报 SDK</li>
+      <li>没有广告和第三方追踪器</li>
+      <li>没有开发者运营的服务器</li>
+    </ul>
+    <p>
+      在 Apple App Store 的隐私标签上，JiLife 申报的是
+      <strong>「未收集数据」</strong>。
+    </p>
+
+    <h2>你的数据属于你</h2>
+    <p>
+      因为一切都以文件形式存在于你的设备上，删除应用和它的仓库
+      就彻底删掉了你的数据——我们这边没有任何可删的东西。
+      备份和导出也只是你自己文件的副本，而那些文件本来就在你手里。
+    </p>
+
+    <h2>本政策的变更</h2>
+    <p>
+      如果本政策有变更，新版本会发布在这个网址，并更新上方日期。
+      既然我们什么都不收集，变更也只可能是描述你选择使用的新的可选功能。
+    </p>
+
+    <hr class="divider">
+
+    <h2>联系我们</h2>
+    <div class="contact">
+      <strong>有问题？</strong>发邮件到
+      <a href="mailto:jilifeapp@gmail.com">jilifeapp@gmail.com</a>——
+      这是关于隐私或任何其他问题得到真实答复的最快方式。
+      你也可以在<a href="support-zh.html">支持页面</a>浏览常见问题。
+    </div>
+
+  </div>
+</body>
+</html>
