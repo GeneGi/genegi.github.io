@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JiLife for Mac — preview download</title>
+  <meta name="description" content="A preview build of JiLife for Mac: browse and manage your timeline data on the desktop. Signed and notarized, Apple Silicon.">
+  <script>
+    // Same language scheme as the landing page: ?lang= link override > saved
+    // manual choice > browser language. Only the manual toggle persists.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var fromLink = params.get('lang');
+      var lang = null;
+      if (fromLink === 'zh' || fromLink === 'en') {
+        lang = fromLink;
+      } else {
+        try { lang = localStorage.getItem('jilife-lang'); } catch (e) {}
+        if (lang !== 'zh' && lang !== 'en') {
+          lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+        }
+      }
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+      if (lang === 'zh') {
+        document.title = 'JiLife Mac 桌面版 — 预览下载';
+        var m = document.querySelector('meta[name="description"]');
+        if (m) m.setAttribute('content', 'JiLife Mac 桌面版预览构建：在桌面上浏览、管理你的时间线数据。已签名公证，Apple Silicon。');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #14110d;
+      --bg-2: #1a1713;
+      --card: #1d1a15;
+      --line: rgba(239, 234, 226, 0.10);
+      --ink: #efeae2;
+      --ink-2: #b6aea2;
+      --ink-3: #8a8278;
+      --accent: #a8bf8f;
+      --accent-dim: rgba(168, 191, 143, 0.14);
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f1ec;
+        --bg-2: #efeae2;
+        --card: #ffffff;
+        --line: rgba(42, 37, 32, 0.10);
+        --ink: #2a2520;
+        --ink-2: #4a443c;
+        --ink-3: #8a8278;
+        --accent: #5f7350;
+        --accent-dim: rgba(95, 115, 80, 0.12);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--accent); color: var(--bg); }
+    a { color: inherit; }
+
+    .lang { display: none; }
+    html[data-lang="en"] .lang-en,
+    html[data-lang="zh"] .lang-zh { display: block; }
+
+    .orbs { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+    .orb-a {
+      width: 560px; height: 560px; left: -140px; top: -80px;
+      background: radial-gradient(circle, rgba(168,191,143,0.20), transparent 68%);
+      animation: drift-a 26s ease-in-out infinite alternate;
+    }
+    .orb-b {
+      width: 480px; height: 480px; right: -160px; top: 34%;
+      background: radial-gradient(circle, rgba(138,106,90,0.22), transparent 68%);
+      animation: drift-b 32s ease-in-out infinite alternate;
+    }
+    @keyframes drift-a { to { transform: translate(120px, 90px) scale(1.12); } }
+    @keyframes drift-b { to { transform: translate(-110px, -70px) scale(1.06); } }
+    @media (prefers-color-scheme: light) {
+      .orb-a { background: radial-gradient(circle, rgba(95,115,80,0.14), transparent 68%); }
+      .orb-b { background: radial-gradient(circle, rgba(138,106,90,0.13), transparent 68%); }
+    }
+    .grain {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 72%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 0;
+    }
+    .wordmark {
+      font-family: var(--serif);
+      font-size: 21px; font-weight: 700; letter-spacing: 0.02em;
+      color: var(--ink); text-decoration: none;
+    }
+    .wordmark em { font-style: normal; color: var(--accent); }
+    .nav-links { display: flex; gap: 26px; font-size: 13.5px; align-items: center; }
+    .nav-links a { color: var(--ink-2); text-decoration: none; transition: color 0.25s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .lang-toggle {
+      display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+      padding: 2px; background: var(--bg-2); font-size: 12.5px; line-height: 1;
+    }
+    .lang-toggle button {
+      appearance: none; border: 0; background: transparent; color: var(--ink-3);
+      font: inherit; font-family: inherit; padding: 6px 11px; border-radius: 999px;
+      cursor: pointer; transition: color 0.2s, background 0.2s;
+    }
+    .lang-toggle button:hover { color: var(--ink-2); }
+    .lang-toggle button.on {
+      background: var(--accent-dim); color: var(--ink); font-weight: 600;
+    }
+
+    header { padding: 76px 0 48px; }
+    .kicker {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 22px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(34px, 5vw, 50px);
+      font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;
+      margin-bottom: 18px; max-width: 700px;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: clamp(15px, 2vw, 18px); color: var(--ink-2); max-width: 580px; }
+
+    /* ---- download card ---- */
+    .dl {
+      border: 1px solid var(--line); border-radius: 20px;
+      background: var(--card);
+      background: color-mix(in srgb, var(--card) 66%, transparent);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      padding: 30px 32px;
+      margin: 40px 0 56px;
+      box-shadow: 0 30px 80px -30px rgba(0,0,0,0.55);
+    }
+    .dl-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .dl-button {
+      display: inline-flex; align-items: center; gap: 12px;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 13px 26px; font-size: 15px; text-decoration: none;
+      background: var(--accent-dim); color: var(--ink);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .dl-button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .dl-button svg { width: 17px; height: 17px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dl-button strong { font-weight: 650; }
+    .dl-meta { font-size: 13px; color: var(--ink-3); line-height: 1.7; }
+    .dl-meta code {
+      font-family: "SF Mono", ui-monospace, monospace; font-size: 11.5px;
+      color: var(--ink-2); word-break: break-all;
+    }
+
+    /* ---- facts ---- */
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 56px; }
+    .fact {
+      border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px 24px 20px;
+      background: var(--card);
+      background: color-mix(in srgb, var(--card) 60%, transparent);
+    }
+    .fact h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .fact p, .fact li { color: var(--ink-2); font-size: 14px; line-height: 1.65; }
+    .fact ol { padding-left: 20px; }
+    .fact li + li { margin-top: 5px; }
+    .note {
+      border-left: 2px solid var(--accent);
+      padding: 4px 0 4px 18px; margin-bottom: 64px;
+      color: var(--ink-2); font-size: 14.5px; line-height: 1.7; max-width: 680px;
+    }
+
+    footer { padding: 40px 0 64px; border-top: 1px solid var(--line); }
+    footer nav { display: flex; gap: 26px; font-size: 14px; position: static; backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border: 0; }
+    footer a { color: var(--ink-2); text-decoration: none; transition: color 0.25s; }
+    footer a:hover { color: var(--ink); }
+    footer .fine { margin-top: 22px; font-size: 13px; color: var(--ink-3); }
+
+    @media (max-width: 760px) {
+      .facts { grid-template-columns: 1fr; }
+      header { padding-top: 56px; }
+      .dl { padding: 24px 22px; }
+      .nav-links { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orbs" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <nav>
+    <div class="wrap bar">
+      <a class="wordmark" href="./">Ji<em>Life</em></a>
+      <div class="nav-links">
+        <span class="lang lang-en"><a href="./">Home</a></span>
+        <span class="lang lang-zh"><a href="./">首页</a></span>
+        <div class="lang-toggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-setlang="en" lang="en">EN</button><button type="button" data-setlang="zh" lang="zh-Hans">中文</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- ================= English ================= -->
+    <div class="lang lang-en">
+      <header>
+        <div class="kicker">JiLife for Mac · preview</div>
+        <h1>Your timeline, <em>on the big screen.</em></h1>
+        <p class="lede">
+          A preview build of the JiLife desktop companion: browse and manage the
+          timeline data your phone has been recording — same files, same device,
+          nothing uploaded.
+        </p>
+      </header>
+
+      <div class="dl">
+        <div class="dl-row">
+          <a class="dl-button" href="downloads/JiLife-0.1.0-prerelease.dmg">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span><strong>Download</strong> · JiLife-0.1.0-prerelease.dmg</span>
+          </a>
+          <div class="dl-meta">
+            macOS disk image · 50.5 MB · signed &amp; notarized<br>
+            sha256 <code>066a0349d12df5daa6b2be4a6bfe358168c751e5af982b21d246beb25bd11309</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="facts">
+        <div class="fact">
+          <h3>System requirements</h3>
+          <p>macOS 13 or later, on a Mac with Apple silicon. Intel Macs are not
+          supported by this build.</p>
+        </div>
+        <div class="fact">
+          <h3>Install</h3>
+          <ol>
+            <li>Open the downloaded .dmg.</li>
+            <li>Drag JiLife into Applications.</li>
+            <li>Launch it like any other app — it is signed and notarized, so no warnings.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="note">
+        This is a prerelease: expect rough edges, and expect things to change.
+        It reads and writes the same on-device files as the phone app — nothing
+        is sent anywhere.
+      </div>
+
+      <footer>
+        <nav>
+          <a href="./">Home</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="support.html">Support</a>
+        </nav>
+        <p class="fine">JiLife · Local-first life tracking</p>
+      </footer>
+    </div>
+
+    <!-- ================= 中文 ================= -->
+    <div class="lang lang-zh">
+      <header>
+        <div class="kicker">JiLife Mac 桌面版 · 预览</div>
+        <h1>你的时间线，<br><em>放到大屏幕上看。</em></h1>
+        <p class="lede">
+          JiLife 桌面伴随应用的预览构建：在 Mac 上浏览、管理手机一直在记录的时间线数据——
+          同一批文件，同一台设备，不上传任何东西。
+        </p>
+      </header>
+
+      <div class="dl">
+        <div class="dl-row">
+          <a class="dl-button" href="downloads/JiLife-0.1.0-prerelease.dmg">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span><strong>下载</strong> · JiLife-0.1.0-prerelease.dmg</span>
+          </a>
+          <div class="dl-meta">
+            macOS 磁盘映像 · 50.5 MB · 已签名并公证<br>
+            sha256 <code>066a0349d12df5daa6b2be4a6bfe358168c751e5af982b21d246beb25bd11309</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="facts">
+        <div class="fact">
+          <h3>系统要求</h3>
+          <p>macOS 13 或更高版本，搭载 Apple 芯片的 Mac。此构建不支持 Intel 芯片的 Mac。</p>
+        </div>
+        <div class="fact">
+          <h3>安装</h3>
+          <ol>
+            <li>打开下载的 .dmg 文件。</li>
+            <li>把 JiLife 拖进「应用程序」文件夹。</li>
+            <li>像普通应用一样启动——已签名并公证，不会有警告。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="note">
+        这是预览版：棱角还在，内容也会继续变动。它读写的是与手机应用相同的设备本地文件——
+        不往任何地方发送数据。
+      </div>
+
+      <footer>
+        <nav>
+          <a href="./">首页</a>
+          <a href="privacy-zh.html">隐私</a>
+          <a href="support-zh.html">支持</a>
+        </nav>
+        <p class="fine">JiLife · 本地优先的生活记录</p>
+      </footer>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var TITLES = {
+        en: 'JiLife for Mac — preview download',
+        zh: 'JiLife Mac 桌面版 — 预览下载'
+      };
+      var DESCS = {
+        en: 'A preview build of JiLife for Mac: browse and manage your timeline data on the desktop. Signed and notarized, Apple Silicon.',
+        zh: 'JiLife Mac 桌面版预览构建：在桌面上浏览、管理你的时间线数据。已签名公证，Apple Silicon。'
+      };
+      function paint() {
+        var lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
+        document.querySelectorAll('[data-setlang]').forEach(function (b) {
+          var on = b.dataset.setlang === lang;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+      window.__setLang = function (lang) {
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+        document.title = TITLES[lang];
+        var m = document.querySelector('meta[name="description"]');
+        if (m) m.setAttribute('content', DESCS[lang]);
+        try { localStorage.setItem('jilife-lang', lang); } catch (e) {}
+        paint();
+      };
+      document.querySelectorAll('[data-setlang]').forEach(function (b) {
+        b.addEventListener('click', function () { window.__setLang(b.dataset.setlang); });
+      });
+      window.__setLang(document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en');
+    })();
+  </script>
+</body>
+</html>
